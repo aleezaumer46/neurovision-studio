@@ -31,16 +31,21 @@ class ModelService {
       this.backendName = tf.getBackend();
       console.log(`[TF.js] Active Backend: ${this.backendName.toUpperCase()}`);
 
-      // 2. Load primary MobileNetV2 CNN model
-      console.log('[TF.js] Loading MobileNetV2 CNN...');
-      this.mobilenetModel = await mobilenet.load({
-        version: 2,
-        alpha: 1.0
-      });
-      console.log('[TF.js] MobileNetV2 loaded successfully!');
-
-      // 3. Initialize / Load Custom 10-Class Vision CNN
+      // 2. Always initialize local Custom 10-Class Vision CNN independently of network CDN
       await this.initCustomCnn();
+
+      // 3. Load primary MobileNetV2 CNN model (optional if offline)
+      try {
+        console.log('[TF.js] Loading MobileNetV2 CNN...');
+        this.mobilenetModel = await mobilenet.load({
+          version: 2,
+          alpha: 1.0
+        });
+        console.log('[TF.js] MobileNetV2 loaded successfully!');
+      } catch (mobilenetErr) {
+        console.warn('[TF.js] MobileNetV2 CDN load failed, falling back to local Custom CNN:', mobilenetErr);
+        this.mobilenetModel = null;
+      }
 
       this.isInitialized = true;
     } catch (err) {
@@ -140,7 +145,7 @@ class ModelService {
     let results = [];
     let topPrediction = null;
 
-    if (this.activeModelId === 'mobilenet') {
+    if (this.activeModelId === 'mobilenet' && this.mobilenetModel) {
       // Inference via MobileNetV2
       // Returns top 5 predictions from 1000 ImageNet categories
       const rawPredictions = await this.mobilenetModel.classify(mediaElement, 5);

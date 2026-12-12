@@ -1,222 +1,115 @@
-# NeuroVision AI: Client-Side CNN Computer Vision Web Application
+# 🧠 NeuroVision Studio Enterprise
 
-**Academic Project Specification & Final Deliverable**  
-**Prepared for:** Aleeza Umer  
-**Degree Program:** Bachelor of Science in Artificial Intelligence (BSAI)  
-**Specialization:** Deep Learning & Edge Computer Vision  
-**Execution Paradigm:** 100% Client-Side In-Browser Inference (Zero Backend, Zero External API, Zero Database)  
+![TensorFlow.js](https://img.shields.io/badge/TensorFlow.js-WebGL_2.0-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-Frontend-646CFF?style=flat-square&logo=vite&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Telemetry_API-009688?style=flat-square&logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-SQLAlchemy-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Pytest](https://img.shields.io/badge/Tests-Pytest_Passing-22C55E?style=flat-square&logo=pytest&logoColor=white)
 
----
-
-## 1. Executive Summary
-
-**NeuroVision AI** is a modern, responsive, and privacy-preserving Computer Vision web application powered entirely by Convolutional Neural Networks (CNNs) running natively inside the client's web browser. 
-
-Traditional computer vision applications rely on cloud servers (Flask, FastAPI, Node.js, Express) to receive user images, execute model inference, and return predictions over the network. While functional, this paradigm introduces network latency, recurring cloud hosting costs, vulnerability to server outages, and severe privacy risks when users upload sensitive imagery.
-
-NeuroVision AI eliminates the backend completely by compiling and executing deep convolutional models directly on client hardware (GPU / WebGL) via **TensorFlow.js**. All tensor resizing, normalization, convolutional feature extraction, and probability calculations occur on the user's local device in milliseconds.
+**NeuroVision Studio Enterprise** is an **Edge AI & Explainable Computer Vision (XAI) Suite** combining in-browser deep learning inference (**TensorFlow.js**, **MobileNetV2**, **COCO-SSD**, **Custom 10-Class CNN**, **Grad-CAM**) with an optional **FastAPI + SQLAlchemy + SQLite** telemetry backend and **Python Keras-to-TFJS** training pipeline.
 
 ---
 
-## 2. Key Highlights & Achievements
+## 📸 Screenshots
 
-- **Zero-Backend Architecture:** No Flask, FastAPI, Node, PHP, Python web server, external REST API, or cloud database.
-- **Hardware-Accelerated Edge Inference:** Leverages WebGL 2.0 GPU shaders directly inside the browser for sub-20ms forward-pass latencies.
-- **Dual CNN Architectures:**
-  1. **MobileNetV2 CNN:** 53 layers, inverted residual blocks, depthwise separable convolutions, classifying 1,000 ImageNet object categories.
-  2. **Custom Deep Vision CNN:** Stacked Conv2D blocks with Batch Normalization, Max Pooling, and Global Average Pooling classifying 10 visual taxonomies.
-- **Interactive CNN Pipeline Inspector:** Step-by-step visual inspection of the internal deep learning pipeline:
-  - *Stage 1:* 224 &times; 224 Normalized Tensor representation
-  - *Stage 2:* Conv2D Layer 1 spatial edge and gradient feature map
-  - *Stage 3:* Conv2D Layer 2 non-linear ReLU activation heatmap
-  - *Stage 4:* Deep latent receptive field and Softmax distribution
-- **Real-Time Live Webcam Scanner:** Continuous camera stream inference with hardware FPS throughput counter.
-- **Preset Test Gallery:** 1-click test images (Golden Retriever, Sports Car, Espresso Mug, Airliner, Daisy) for instant demonstration.
-- **Defensive Error Handling:** Validates file formats (JPEG, PNG, WEBP, BMP), checks file size limits (<15MB), rejects corrupt images with toast notifications.
-- **Export & Analytics:** One-click JSON diagnostic report download and clipboard summary copying.
-- **Python Training & Export Pipeline:** Full Python training scripts (`python_pipeline/`) to train and convert custom Keras CNNs.
+### Vision Hub — In-Browser Edge Inference & Multi-Class Probabilities
+![NeuroVision Vision Hub](images/vision-hub.png)
+
+### Explainable AI (XAI) — Grad-CAM Thermal Heatmap & 4-Stage CNN Pipeline
+![NeuroVision XAI Grad-CAM](images/xai-gradcam.png)
 
 ---
 
-## 3. Machine Learning & CNN Pipeline
+## 🚀 Key Capabilities
 
-The inference pipeline adheres to rigorous deep learning principles:
-
-```
-[User Media (Image / Webcam)] 
-              │
-              ▼
-   [1. In-Browser Ingestion] ────► DOM HTMLImageElement / HTMLVideoElement
-              │
-              ▼
-   [2. Pixel to Tensor Conversion] ─► tf.browser.fromPixels()
-              │
-              ▼
-   [3. Geometric Resizing] ────────► tf.image.resizeBilinear([224, 224])
-              │
-              ▼
-   [4. Tensor Normalization] ──────► Float32 scaling:
-                                      • MobileNet: [-1.0, +1.0] via (val / 127.5) - 1.0
-                                      • Custom CNN: [0.0, 1.0] via val / 255.0
-              │
-              ▼
-   [5. Batch Dimension Expansion] ─► Shape: [1, 224, 224, 3]
-              │
-              ▼
-   [6. CNN Forward Pass] ──────────► WebGL GPU Shader Execution
-                                      • Conv2D Kernels (Spatial Feature Extraction)
-                                      • Batch Normalization (Distribution Centering)
-                                      • ReLU Activations (Non-Linearity)
-                                      • Pooling / Stride (Spatial Downsampling)
-                                      • Global Average Pooling (Vectorization)
-              │
-              ▼
-   [7. Softmax Probability Head] ──► P(y = c | x) = exp(z_c) / Σ exp(z_j)
-              │
-              ▼
-   [8. Post-Processing & Top-K] ───► Ranking, Confidence Score, UI Progress Bars
-```
-
-### Mathematical Formulations
-
-#### 1. 2D Discrete Convolution:
-$$S(i, j) = (I * K)(i, j) = \sum_{m} \sum_{n} I(i - m, j - n) \cdot K(m, n)$$
-Where $I$ is the input feature map, $K$ is the learnable kernel tensor, and $S$ is the output activation matrix.
-
-#### 2. Batch Normalization:
-$$\hat{x} = \frac{x - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y = \gamma \hat{x} + \beta$$
-Stabilizes hidden layer distributions and prevents vanishing/exploding gradients during training.
-
-#### 3. Softmax Activation:
-$$P(y = c \mid \mathbf{x}) = \frac{e^{z_c}}{\sum_{j=1}^{C} e^{z_j}}$$
-Converts raw logit outputs into a strictly normalized probability distribution over all target classes.
+- **In-Browser Edge Inference (TensorFlow.js + WebGL):** Zero server upload latency with automatic local Custom CNN fallback when offline.
+- **Dual Vision Models & Object Detection:**
+  - **MobileNetV2 (1,000 ImageNet classes)**
+  - **Custom 10-Class Vehicle Vision CNN** (`public/models/custom_cnn/model.json`)
+  - **COCO-SSD** real-time bounding-box object detection
+- **Explainable AI (XAI) Lab:**
+  - **Grad-CAM** gradient class activation heatmaps
+  - **4-Stage CNN Feature Pipeline Inspector** (Normalized Tensor → Conv2D Spatial Filters → Activation Map → Dense Feature Activations)
+  - **Semantic Segmentation & Compositing** (Bokeh blur, background removal, chroma key)
+- **Teachable Studio & Visual Similarity Engine:** Client-side KNN transfer learning and embedding similarity search.
+- **Batch Processing & Adversarial Augmentation Studio:** Bulk image classification with CSV/JSON export and live brightness/contrast/noise/blur/rotation robustness testing.
+- **FastAPI Telemetry & Analytics Server (`backend/`):** Async telemetry ingestion (`/api/log-inference`), aggregated latency/class analytics (`/api/analytics`), and localStorage fallback when offline.
+- **Python Training & TFJS Export (`python_pipeline/`):** Train custom Keras CNNs and export directly to TensorFlow.js format.
 
 ---
 
-## 4. Project Structure
+## 📂 Project Structure
 
-```
-d:/Deep Learning/DL Projects/CNN/
-├── documentation/
-│   └── CNN_Computer_Vision_App_Prompt.docx   # Original FYP specification prompt
-├── public/
-│   ├── models/
-│   │   └── custom_cnn/
-│   │       ├── model.json                    # TFJS model topology & manifest
-│   │       └── group1-shard1of1.bin          # Binary float32 layer weights
-│   └── samples/
-│       ├── airliner.jpg                      # Airplane test image
-│       ├── coffee_mug.jpg                    # Mug test image
-│       ├── daisy.jpg                         # Daisy flower test image
-│       ├── golden_retriever.jpg              # Dog test image
-│       └── sports_car.jpg                    # Sports car test image
-├── python_pipeline/
-│   ├── train_cnn.py                          # Full Keras CNN training script
-│   ├── export_to_tfjs.py                     # Standalone Keras to TFJS converter
-│   ├── requirements.txt                      # Python dependencies
-│   └── README.md                             # Technical Python guide
+```text
+neurovision-studio/
+├── index.html                   # Four-workspace enterprise UI
+├── vite.config.js               # Vite dev/build configuration
+├── package.json                 # Frontend dependencies & scripts
 ├── src/
-│   ├── ml/
-│   │   ├── cifarClasses.js                   # Class taxonomy & specifications
-│   │   ├── modelService.js                   # TFJS model orchestrator & inference
-│   │   └── tensorUtils.js                    # Preprocessing & feature extractors
-│   ├── styles/
-│   │   └── main.css                          # Modern design system & styling
-│   ├── ui/
-│   │   ├── dropzone.js                       # Drag-and-drop & file validation
-│   │   ├── infoModal.js                      # Architecture & technical modal
-│   │   ├── pipelineVisualizer.js             # CNN 4-stage pipeline visualizer
-│   │   ├── resultsRenderer.js                # Hero card, radial gauge, bars
-│   │   ├── sampleManager.js                  # 1-click sample gallery
-│   │   ├── toast.js                          # Non-intrusive notifications
-│   │   └── webcamManager.js                  # Real-time camera feed scanner
-│   └── main.js                               # Application bootstrap coordinator
-├── dist/                                     # Production build assets (vite build)
-├── index.html                                # Semantic HTML5 responsive layout
-├── package.json                              # Project dependencies & scripts
-├── vite.config.js                            # Vite development configuration
-└── README.md                                 # Comprehensive FYP project documentation
+│   ├── main.js                  # Application orchestrator
+│   ├── ml/                      # modelService, gradCam, objectDetector, segmenter, teachableStudio, similarityEngine
+│   ├── ui/                      # dropzone, webcamManager, pipelineVisualizer, batchProcessor, analyticsDashboard
+│   └── styles/main.css          # Design system
+├── public/
+│   ├── models/custom_cnn/       # Pre-exported TensorFlow.js CNN topology & weights
+│   └── samples/                 # Built-in benchmark test images
+├── backend/
+│   ├── app.py                   # FastAPI telemetry & analytics endpoints
+│   ├── database.py              # SQLAlchemy + SQLite engine
+│   ├── models.py                # InferenceLog ORM model
+│   └── requirements.txt         # Backend Python dependencies
+├── python_pipeline/
+│   ├── train_cnn.py             # Custom Keras CNN training script
+│   └── export_to_tfjs.py        # Keras-to-TFJS exporter
+├── tests/
+│   └── test_backend.py          # FastAPI telemetry API tests
+├── images/
+│   ├── vision-hub.png           # Vision Hub screenshot
+│   └── xai-gradcam.png          # XAI Grad-CAM & feature pipeline screenshot
+└── README.md                    # Project documentation
 ```
 
 ---
 
-## 5. Getting Started & Local Installation
+## ⚙️ Getting Started Locally
 
-### Prerequisites
-- **Node.js:** v18.0.0 or later (v24.19.0 recommended)
-- **npm:** v9.0.0 or later (v11.17.0 recommended)
-- **Python (Optional, for retraining):** Python 3.9 – 3.11 with TensorFlow 2.15+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/aleezaumer46/neurovision-studio.git
+cd neurovision-studio
+```
 
-### Installation Steps
+### 2. Frontend Setup & Run
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:5173/` in your browser.
 
-1. **Clone or navigate to the project directory:**
-   ```bash
-   cd "d:/Deep Learning/DL Projects/CNN"
-   ```
+To create and preview a production build:
+```bash
+npm run build
+npm run preview
+```
 
-2. **Install frontend dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Launch the development server:**
-   ```bash
-   npm run dev
-   ```
-   Open your browser at `http://localhost:5173/`.
-
-4. **Build for production:**
-   ```bash
-   npm run build
-   ```
-
-5. **Preview the production bundle:**
-   ```bash
-   npm run preview
-   ```
+### 3. Optional — FastAPI Telemetry Backend
+```bash
+pip install -r backend/requirements.txt
+uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
+```
 
 ---
 
-## 6. Training & Exporting Custom Python Models
+## 🧪 Verification & Tests
 
-If you wish to train your own custom CNN architecture on your dataset in Python:
-
-1. **Install Python dependencies:**
-   ```bash
-   pip install -r python_pipeline/requirements.txt
-   ```
-
-2. **Train and automatically export to TensorFlow.js:**
-   ```bash
-   python python_pipeline/train_cnn.py --epochs 5 --output_dir public/models/custom_cnn
-   ```
-
-3. **Or convert an existing Keras `.h5` or `.keras` file:**
-   ```bash
-   python python_pipeline/export_to_tfjs.py --model_path path/to/model.h5 --output_dir public/models/custom_cnn
-   ```
-
-4. The generated `model.json` and `*.bin` files are immediately accessible by the frontend web application with zero code modifications.
+```bash
+npm run build
+pytest -v
+```
 
 ---
 
-## 7. Performance & Benchmarking
+## 👩‍💻 Author
 
-| Metric | MobileNetV2 CNN | Custom Deep Vision CNN |
-| :--- | :--- | :--- |
-| **Parameters** | 3,504,872 (~14 MB) | 103,050 (~400 KB) |
-| **Target Classes** | 1,000 (ImageNet) | 10 (Vision Taxonomy) |
-| **Inference Backend** | WebGL 2.0 (Shader GPU) | WebGL 2.0 (Shader GPU) |
-| **Average Latency** | 18 – 35 ms | 8 – 15 ms |
-| **Throughput** | 30 – 55 FPS | 60+ FPS |
-| **Network Payload** | 0 bytes (Post-load) | 0 bytes (Post-load) |
-| **Client Privacy** | 100% On-Device | 100% On-Device |
-
----
-
-## 8. Academic Deliverable Acknowledgements
-
-- **Developer & Researcher:** Aleeza Umer
-- **Academic Program:** BSAI (BS Artificial Intelligence)
-- **Course Focus:** Convolutional Neural Networks & Client-Side Computer Vision
-- **License:** Educational & Open-Source Research License
+**Aleeza Umer** — BSAI Student | AI & Machine Learning Enthusiast  
+GitHub: [@aleezaumer46](https://github.com/aleezaumer46)
