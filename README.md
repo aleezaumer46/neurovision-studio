@@ -1,115 +1,49 @@
-# 🧠 NeuroVision Studio Enterprise
+# NeuroVision Studio
 
-![TensorFlow.js](https://img.shields.io/badge/TensorFlow.js-WebGL_2.0-FF6F00?style=flat-square&logo=tensorflow&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-Frontend-646CFF?style=flat-square&logo=vite&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Telemetry_API-009688?style=flat-square&logo=fastapi&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-SQLAlchemy-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![Pytest](https://img.shields.io/badge/Tests-Pytest_Passing-22C55E?style=flat-square&logo=pytest&logoColor=white)
+An interactive computer vision and Explainable AI (XAI) web lab built with **TensorFlow.js**, **Vite**, and an optional **FastAPI + SQLite** telemetry backend. Models run directly in your browser (using WebGL when available, or CPU fallback), so images stay on your device while you inspect predictions, Grad-CAM heatmaps, and layer activations.
 
-**NeuroVision Studio Enterprise** is an **Edge AI & Explainable Computer Vision (XAI) Suite** combining in-browser deep learning inference (**TensorFlow.js**, **MobileNetV2**, **COCO-SSD**, **Custom 10-Class CNN**, **Grad-CAM**) with an optional **FastAPI + SQLAlchemy + SQLite** telemetry backend and **Python Keras-to-TFJS** training pipeline.
+## Screenshots
 
----
-
-## 📸 Screenshots
-
-### Vision Hub — In-Browser Edge Inference & Multi-Class Probabilities
 ![NeuroVision Vision Hub](images/vision-hub.png)
 
-### Explainable AI (XAI) — Grad-CAM Thermal Heatmap & 4-Stage CNN Pipeline
-![NeuroVision XAI Grad-CAM](images/xai-gradcam.png)
+![NeuroVision XAI Grad-CAM & Feature Pipeline](images/xai-gradcam.png)
 
----
+## What you can do in it
 
-## 🚀 Key Capabilities
+- **Image Classification & Object Detection:** Switch between **MobileNetV2** (1,000 ImageNet classes), a local **10-class Vehicle Vision CNN** (`public/models/custom_cnn/model.json`, which also works offline), and **COCO-SSD** bounding-box detection—using uploaded images, built-in samples, or live webcam video.
+- **Explainable AI (XAI) Lab:** Generate **Grad-CAM** thermal heatmaps showing which regions influenced a prediction, inspect the 4-stage CNN feature pipeline (normalized tensor, spatial filters, activation map, dense activations), and test background blur/removal effects.
+- **Teachable Studio & Similarity Search:** Collect custom class examples in the browser with KNN transfer learning and compare image embeddings.
+- **Batch Processing & Augmentation Testing:** Run bulk image inference with CSV/JSON export and test how brightness, contrast, noise, blur, or rotation affect model confidence.
+- **Telemetry Backend (`backend/`) & Python Training (`python_pipeline/`):** FastAPI + SQLAlchemy + SQLite API for logging inference metrics (`/api/log-inference`, `/api/analytics`, with automatic `localStorage` fallback when offline), plus Keras training and TF.js export scripts.
 
-- **In-Browser Edge Inference (TensorFlow.js + WebGL):** Zero server upload latency with automatic local Custom CNN fallback when offline.
-- **Dual Vision Models & Object Detection:**
-  - **MobileNetV2 (1,000 ImageNet classes)**
-  - **Custom 10-Class Vehicle Vision CNN** (`public/models/custom_cnn/model.json`)
-  - **COCO-SSD** real-time bounding-box object detection
-- **Explainable AI (XAI) Lab:**
-  - **Grad-CAM** gradient class activation heatmaps
-  - **4-Stage CNN Feature Pipeline Inspector** (Normalized Tensor → Conv2D Spatial Filters → Activation Map → Dense Feature Activations)
-  - **Semantic Segmentation & Compositing** (Bokeh blur, background removal, chroma key)
-- **Teachable Studio & Visual Similarity Engine:** Client-side KNN transfer learning and embedding similarity search.
-- **Batch Processing & Adversarial Augmentation Studio:** Bulk image classification with CSV/JSON export and live brightness/contrast/noise/blur/rotation robustness testing.
-- **FastAPI Telemetry & Analytics Server (`backend/`):** Async telemetry ingestion (`/api/log-inference`), aggregated latency/class analytics (`/api/analytics`), and localStorage fallback when offline.
-- **Python Training & TFJS Export (`python_pipeline/`):** Train custom Keras CNNs and export directly to TensorFlow.js format.
+## Running locally
 
----
+Clone the repository and start the Vite frontend:
 
-## 📂 Project Structure
-
-```text
-neurovision-studio/
-├── index.html                   # Four-workspace enterprise UI
-├── vite.config.js               # Vite dev/build configuration
-├── package.json                 # Frontend dependencies & scripts
-├── src/
-│   ├── main.js                  # Application orchestrator
-│   ├── ml/                      # modelService, gradCam, objectDetector, segmenter, teachableStudio, similarityEngine
-│   ├── ui/                      # dropzone, webcamManager, pipelineVisualizer, batchProcessor, analyticsDashboard
-│   └── styles/main.css          # Design system
-├── public/
-│   ├── models/custom_cnn/       # Pre-exported TensorFlow.js CNN topology & weights
-│   └── samples/                 # Built-in benchmark test images
-├── backend/
-│   ├── app.py                   # FastAPI telemetry & analytics endpoints
-│   ├── database.py              # SQLAlchemy + SQLite engine
-│   ├── models.py                # InferenceLog ORM model
-│   └── requirements.txt         # Backend Python dependencies
-├── python_pipeline/
-│   ├── train_cnn.py             # Custom Keras CNN training script
-│   └── export_to_tfjs.py        # Keras-to-TFJS exporter
-├── tests/
-│   └── test_backend.py          # FastAPI telemetry API tests
-├── images/
-│   ├── vision-hub.png           # Vision Hub screenshot
-│   └── xai-gradcam.png          # XAI Grad-CAM & feature pipeline screenshot
-└── README.md                    # Project documentation
-```
-
----
-
-## ⚙️ Getting Started Locally
-
-### 1. Clone the Repository
 ```bash
 git clone https://github.com/aleezaumer46/neurovision-studio.git
 cd neurovision-studio
-```
-
-### 2. Frontend Setup & Run
-```bash
 npm install
 npm run dev
 ```
-Open `http://localhost:5173/` in your browser.
 
-To create and preview a production build:
+Open `http://localhost:5173/` in your browser. To test a production build:
+
 ```bash
 npm run build
 npm run preview
 ```
 
-### 3. Optional — FastAPI Telemetry Backend
+If you also want to run the FastAPI telemetry server locally:
+
 ```bash
 pip install -r backend/requirements.txt
 uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
----
-
-## 🧪 Verification & Tests
+## Tests
 
 ```bash
 npm run build
 pytest -v
 ```
-
----
-
-## 👩‍💻 Author
-
-**Aleeza Umer** — BSAI Student | AI & Machine Learning Enthusiast  
-GitHub: [@aleezaumer46](https://github.com/aleezaumer46)

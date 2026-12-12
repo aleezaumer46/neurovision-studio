@@ -40,18 +40,18 @@ app.add_middleware(
 
 # Pydantic Schemas
 class LogInferenceRequest(BaseModel):
-    model_name: str = Field(..., example="MobileNetV2 (ImageNet)")
-    module: str = Field("classification", example="classification")
-    input_dimensions: Optional[str] = Field(None, example="640 × 480 px")
-    top_label: Optional[str] = Field(None, example="Automobile / Car")
+    model_name: str = Field(..., examples=["MobileNetV2 (ImageNet)"])
+    module: str = Field("classification", examples=["classification"])
+    input_dimensions: Optional[str] = Field(None, examples=["640 × 480 px"])
+    top_label: Optional[str] = Field(None, examples=["Automobile / Car"])
     top_class: Optional[str] = None
-    confidence: float = Field(0, example=96.4)
-    inference_time_ms: Optional[float] = Field(None, example=18.5)
+    confidence: float = Field(0, examples=[96.4])
+    inference_time_ms: Optional[float] = Field(None, examples=[18.5])
     latency_ms: Optional[float] = None
     timestamp: Optional[datetime] = None
-    fps: Optional[int] = Field(0, example=54)
-    hardware_backend: Optional[str] = Field("webgl", example="webgl")
-    is_ood: Optional[bool] = Field(False, example=False)
+    fps: Optional[int] = Field(0, examples=[54])
+    hardware_backend: Optional[str] = Field("webgl", examples=["webgl"])
+    is_ood: Optional[bool] = Field(False, examples=[False])
     extra_metadata: Optional[dict] = None
 
 @app.get("/health")
