@@ -5,7 +5,7 @@
 import { Chart, registerables } from 'chart.js';
 Chart.register(...registerables);
 
-export const API_BASE = 'https://neurovision-backend-gpcf.onrender.com';
+export const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000';
 
 export class AnalyticsDashboard {
   constructor() {
